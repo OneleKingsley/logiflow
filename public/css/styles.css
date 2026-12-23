@@ -1,0 +1,309 @@
+/* ============================================================
+   LMS — Custom styles layered on top of Tailwind
+   ============================================================ */
+
+:root {
+  --brand-50: #f0f9ff;
+  --brand-100: #e0f2fe;
+  --brand-500: #0ea5e9;
+  --brand-600: #0284c7;
+  --brand-700: #0369a1;
+  --brand-800: #075985;
+  --brand-900: #0c4a6e;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* ---------- Scrollbars ---------- */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 8px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+/* ---------- Animations ---------- */
+@keyframes lms-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes lms-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes lms-scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+@keyframes lms-slide-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+@keyframes lms-pulse-ring {
+  0% { transform: scale(0.9); opacity: 0.7; }
+  70% { transform: scale(1.6); opacity: 0; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+@keyframes lms-bar-grow {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+@keyframes lms-truck-move {
+  0% { offset-distance: 0%; }
+  100% { offset-distance: 100%; }
+}
+@keyframes lms-shimmer {
+  0% { background-position: -400px 0; }
+  100% { background-position: 400px 0; }
+}
+
+.anim-fade-up {
+  animation: lms-fade-up 0.5s ease both;
+}
+.anim-fade-in {
+  animation: lms-fade-in 0.3s ease both;
+}
+.anim-scale-in {
+  animation: lms-scale-in 0.25s ease both;
+}
+.anim-slide-right {
+  animation: lms-slide-in-right 0.3s ease both;
+}
+
+/* Entrance utilities used across pages */
+.lms-fade-up {
+  animation: lms-fade-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.lms-fade-in {
+  animation: lms-fade-in 0.3s ease both;
+}
+.lms-scale-in {
+  animation: lms-scale-in 0.25s ease both;
+}
+.lms-slide-right {
+  animation: lms-slide-in-right 0.3s ease both;
+}
+
+/* Staggered entrance for grids */
+.stagger { animation: none !important; }
+.stagger > .lms-fade-up { animation: lms-fade-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.stagger > .lms-fade-up:nth-child(1) { animation-delay: 0.05s; }
+.stagger > .lms-fade-up:nth-child(2) { animation-delay: 0.12s; }
+.stagger > .lms-fade-up:nth-child(3) { animation-delay: 0.19s; }
+.stagger > .lms-fade-up:nth-child(4) { animation-delay: 0.26s; }
+.stagger > .lms-fade-up:nth-child(5) { animation-delay: 0.33s; }
+.stagger > .lms-fade-up:nth-child(6) { animation-delay: 0.40s; }
+
+/* Extra delays */
+.anim-2 { animation-delay: 0.45s; }
+.anim-3 { animation-delay: 0.6s; }
+
+/* Live "pulse dot" (e.g. in-transit indicator) */
+.pulse-dot {
+  position: relative;
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: currentColor;
+}
+.pulse-dot::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 9999px;
+  background: currentColor;
+  animation: lms-pulse-ring 1.8s cubic-bezier(0.2, 0.6, 0.4, 1) infinite;
+}
+
+/* Pulse ring directly on an SVG element */
+.lms-pulse-ring {
+  animation: lms-pulse-ring 1.8s cubic-bezier(0.2, 0.6, 0.4, 1) infinite;
+  transform-origin: center;
+  transform-box: fill-box;
+}
+
+/* Chart bars grow on reveal */
+.chart-bar,
+.lms-bar-grow {
+  transform-origin: bottom;
+  transform-box: fill-box;
+  animation: lms-bar-grow 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Shimmer skeleton */
+.shimmer {
+  background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 37%, #f1f5f9 63%);
+  background-size: 400px 100%;
+  animation: lms-shimmer 1.4s ease infinite;
+}
+
+/* ---------- OTP inputs ---------- */
+.otp-input {
+  width: 3rem;
+  height: 4rem;
+  text-align: center;
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  border-radius: 0.75rem;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.otp-input:focus {
+  outline: none;
+  border-color: var(--brand-500);
+  box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.15);
+}
+.otp-input.filled {
+  border-color: var(--brand-500);
+  background: #eff6ff;
+  color: var(--brand-700);
+}
+.otp-input.shake {
+  animation: lms-shake 0.4s ease;
+}
+@keyframes lms-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-6px); }
+  50% { transform: translateX(6px); }
+  75% { transform: translateX(-4px); }
+}
+
+/* ---------- Toggle switch ---------- */
+.switch {
+  position: relative;
+  display: inline-block;
+  width: 44px;
+  height: 24px;
+  flex-shrink: 0;
+}
+.switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+.switch .track {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: #cbd5e1;
+  transition: background 0.2s ease;
+  cursor: pointer;
+}
+.switch .track::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 20px;
+  height: 20px;
+  border-radius: 9999px;
+  background: white;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  transition: transform 0.2s ease;
+}
+.switch input:checked + .track {
+  background: var(--brand-600);
+}
+.switch input:checked + .track::before {
+  transform: translateX(20px);
+}
+
+/* ---------- Phone (simulated SMS) ---------- */
+.phone-frame {
+  border-radius: 2rem;
+  border: 8px solid #0f172a;
+  box-shadow: 0 25px 60px -15px rgba(15, 23, 42, 0.35);
+  overflow: hidden;
+  background: #0f172a;
+}
+
+/* ---------- Hero route map (SVG) ---------- */
+.route-dash {
+  stroke-dasharray: 8 8;
+  animation: lms-dash 25s linear infinite;
+}
+@keyframes lms-dash {
+  to { stroke-dashoffset: -2000; }
+}
+
+/* ---------- Tables ---------- */
+.lms-table th {
+  white-space: nowrap;
+}
+.lms-table td {
+  vertical-align: middle;
+}
+
+/* ---------- Focus rings for a11y ---------- */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--brand-500);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ---------- Nav underline ---------- */
+.nav-link {
+  position: relative;
+}
+.nav-link.active {
+  color: var(--brand-600);
+  background: var(--brand-50);
+}
+.nav-link.active svg {
+  color: var(--brand-600);
+}
+
+/* ---------- Print (receipts / reports) ---------- */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: white !important;
+  }
+}
