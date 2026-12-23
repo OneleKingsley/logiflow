@@ -12,4 +12,12 @@ Route::get('/request-access', [CompanyRequestController::class, 'create'])->name
 Route::post('/request-access', [CompanyRequestController::class, 'store'])->name('request-access.store');
 
 
+Route::middleware('auth')->get('/dashboard', function () {
+    return match (auth()->user()->role) {
+        'platform_admin' => redirect()->route('admin.dashboard'),
+        'rider'          => redirect()->route('rider.today'),
+        default          => redirect()->route('app.dashboard'),
+    };
+})->name('dashboard');
+
 require __DIR__.'/auth.php';
