@@ -6,5 +6,12 @@ use Illuminate\Database\Eloquent\Model;
 
 class Plan extends Model
 {
-    //
+    protected function casts(): array
+    {
+        return [
+            'features' => 'array',
+            'active' => 'boolean',
+            'is_popular' => 'boolean',
+        ];
+    }
 }

@@ -30,13 +30,18 @@ class AuthenticatedSessionController extends Controller
         $user = $request->user();
         $user->update(['last_login_at' => now()]);
 
-        $redirect = match ($user->role) {
-            'platform_admin' => route('admin.dashboard'),
-            'rider'          => route('rider.today'),
-            default          => route('app.dashboard'), // company_owner & dispatcher
+        if ($user?->role === 'platform_admin') {
+            $request->session()->forget('url.intended');
+
+            return redirect()->route('admin.dashboard');
+        }
+
+        $redirect = match ($user?->role) {
+            'rider' => Route::has('rider.today') ? route('rider.today') : route('app.dashboard'),
+            default => route('app.dashboard'),
         };
 
-        return redirect()->intended($redirect);
+return redirect()->intended($redirect);
     }
 
     /**

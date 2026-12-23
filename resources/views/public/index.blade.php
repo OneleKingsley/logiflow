@@ -226,7 +226,12 @@
       </div>
       <div class="mt-12 grid lg:grid-cols-3 gap-6 items-start">
         @foreach ($plans as $plan)
-          @php $popular = (bool) ($plan->popular ?? false); @endphp
+          @php
+            $popular = (bool) ($plan->is_popular ?? false);
+            $features = is_array($plan->features)
+                ? $plan->features
+                : (json_decode($plan->features ?? '[]', true) ?: []);
+          @endphp
           @if ($popular)
             <div class="lms-fade-up stagger relative bg-slate-900 text-white rounded-3xl p-7 shadow-2xl shadow-slate-900/30 lg:-my-4">
               <span class="absolute -top-3 left-1/2 -translate-x-1/2 bg-sky-500 text-[11px] font-black uppercase tracking-wider rounded-full px-3 py-1">Most popular</span>
@@ -236,7 +241,7 @@
               @endif
               <p class="mt-5 text-4xl font-black tracking-tight">₦{{ number_format((float) $plan->price) }}<span class="text-base font-semibold text-slate-400">{{ $plan->period ?? '/month' }}</span></p>
               <ul class="mt-6 space-y-2.5 text-sm text-slate-300">
-                @foreach (($plan->features ?? []) as $feature)
+                @foreach ($features as $feature)
                   <li class="flex gap-2.5"><span class="text-emerald-400 font-bold">✓</span> {{ $feature }}</li>
                 @endforeach
               </ul>
@@ -250,7 +255,7 @@
               @endif
               <p class="mt-5 text-4xl font-black tracking-tight">₦{{ number_format((float) $plan->price) }}<span class="text-base font-semibold text-gray-400">{{ $plan->period ?? '/month' }}</span></p>
               <ul class="mt-6 space-y-2.5 text-sm text-gray-600">
-                @foreach (($plan->features ?? []) as $feature)
+                @foreach ($features as $feature)
                   <li class="flex gap-2.5"><span class="text-emerald-500 font-bold">✓</span> {{ $feature }}</li>
                 @endforeach
               </ul>

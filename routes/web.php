@@ -1,26 +1,37 @@
 <?php
 
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\CompanyRequestController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\TrackingController;
-use Illuminate\Support\Facades\Route;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
 
+// Public routes
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/track', [TrackingController::class, 'show'])->name('track');
 
 Route::get('/request-access', [CompanyRequestController::class, 'create'])->name('request-access.create');
 Route::post('/request-access', [CompanyRequestController::class, 'store'])->name('request-access.store');
 
-Route::middleware('auth')->get('/dashboard', function (Request $request) {
-    /** @var \App\Models\User $user */
-    $user = $request->user();
+// Authenticated entrypoints
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('/dashboard', fn (Request $request) => $request->user()?->role === 'platform_admin'
+        ? redirect()->route('admin.dashboard')
+        : redirect()->route('app.dashboard')
+    )->name('dashboard');
 
-    return match ($user->role) {
-        'platform_admin' => redirect()->route('admin.dashboard'),
-        'rider'          => redirect()->route('rider.today'),
-        default          => redirect()->route('app.dashboard'),
-    };
-})->name('dashboard');
+    Route::get('/app', fn (Request $request) => $request->user()?->role === 'platform_admin'
+        ? redirect()->route('admin.dashboard')
+        : redirect()->route('app.dashboard')
+    )->name('app.dashboard');
+
+    Route::get('/admin', [AdminDashboardController::class, 'index'])->name('admin.dashboard');
+
+    Route::get('/profile', fn (Request $request) => $request->user()?->role === 'platform_admin'
+        ? redirect()->route('admin.dashboard')
+        : redirect()->route('app.dashboard')
+    )->name('profile.edit');
+});
 
 require __DIR__.'/auth.php';
