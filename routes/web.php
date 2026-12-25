@@ -16,9 +16,23 @@ Route::post('/request-access', [CompanyRequestController::class, 'store'])->name
 
 // Authenticated entrypoints
 Route::middleware(['auth', 'verified'])->group(function () {
+    // Single dashboard entry point; redirects centrally by role + approval status.
     Route::get('/dashboard', function (Request $request) {
-        return match ($request->user()?->role) {
-            'platform_admin' => redirect()->route('admin.dashboard'),
+        $user = $request->user();
+
+        if ($user?->role === 'platform_admin') {
+            return redirect()->route('admin.dashboard');
+        }
+
+        if (in_array($user?->role, ['company_owner', 'dispatcher', 'company_user'], true)) {
+            if (! $user->company || ($user->company->status ?? null) !== 'active') {
+                return redirect()->route('company.approval.pending');
+            }
+
+            return view('company.dashboard');
+        }
+
+        return match ($user?->role) {
             'rider' => Route::has('rider.today')
                 ? redirect()->route('rider.today')
                 : redirect()->route('app.dashboard'),
@@ -27,8 +41,16 @@ Route::middleware(['auth', 'verified'])->group(function () {
     })->name('dashboard');
 
     Route::get('/app', function (Request $request) {
-        if ($request->user()?->role === 'platform_admin') {
+        $user = $request->user();
+
+        if ($user?->role === 'platform_admin') {
             return redirect()->route('admin.dashboard');
+        }
+
+        if (in_array($user?->role, ['company_owner', 'dispatcher', 'company_user'], true)) {
+            if (! $user->company || ($user->company->status ?? null) !== 'active') {
+                return redirect()->route('company.approval.pending');
+            }
         }
 
         return view('company.dashboard');
@@ -39,6 +61,20 @@ Route::middleware(['auth', 'verified'])->group(function () {
             ? redirect()->route('admin.dashboard')
             : redirect()->route('app.dashboard');
     })->name('profile.edit');
+
+    // Pending/rejected company approval status page.
+    Route::get('/company/approval', function () {
+        abort_unless(auth()->check(), 403);
+
+        $user = auth()->user();
+
+        $approved = $user->company && ($user->company->status ?? null) === 'active';
+
+        return view('company.approval', [
+            'user' => $user,
+            'approved' => (bool) $approved,
+        ]);
+    })->name('company.approval.pending');
 
     // Platform Admin routes (match layouts/admin.blade.php)
     Route::middleware('role:platform_admin')

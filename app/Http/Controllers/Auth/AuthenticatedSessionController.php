@@ -4,10 +4,10 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\LoginRequest;
+use App\Support\RoleRedirect;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Route;
 use Illuminate\View\View;
 
 class AuthenticatedSessionController extends Controller
@@ -25,18 +25,9 @@ class AuthenticatedSessionController extends Controller
         $user = $request->user();
         $user->update(['last_login_at' => now()]);
 
-        if ($user?->role === 'platform_admin') {
-            $request->session()->forget('url.intended');
+        $request->session()->forget('url.intended');
 
-            return redirect()->route('admin.dashboard');
-        }
-
-        $redirect = match ($user?->role) {
-            'rider' => Route::has('rider.today') ? route('rider.today') : route('app.dashboard'),
-            default => route('app.dashboard'),
-        };
-
-        return redirect()->intended($redirect);
+        return redirect()->intended(RoleRedirect::destinationFor($user));
     }
 
     public function destroy(Request $request): RedirectResponse
