@@ -16,22 +16,46 @@ Route::post('/request-access', [CompanyRequestController::class, 'store'])->name
 
 // Authenticated entrypoints
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::get('/dashboard', fn (Request $request) => $request->user()?->role === 'platform_admin'
-        ? redirect()->route('admin.dashboard')
-        : redirect()->route('app.dashboard')
-    )->name('dashboard');
+    Route::get('/dashboard', function (Request $request) {
+        return match ($request->user()?->role) {
+            'platform_admin' => redirect()->route('admin.dashboard'),
+            'rider' => Route::has('rider.today')
+                ? redirect()->route('rider.today')
+                : redirect()->route('app.dashboard'),
+            default => redirect()->route('app.dashboard'),
+        };
+    })->name('dashboard');
 
-    Route::get('/app', fn (Request $request) => $request->user()?->role === 'platform_admin'
-        ? redirect()->route('admin.dashboard')
-        : redirect()->route('app.dashboard')
-    )->name('app.dashboard');
+    Route::get('/app', function (Request $request) {
+        if ($request->user()?->role === 'platform_admin') {
+            return redirect()->route('admin.dashboard');
+        }
 
-    Route::get('/admin', [AdminDashboardController::class, 'index'])->name('admin.dashboard');
+        return view('company.dashboard');
+    })->name('app.dashboard');
 
-    Route::get('/profile', fn (Request $request) => $request->user()?->role === 'platform_admin'
-        ? redirect()->route('admin.dashboard')
-        : redirect()->route('app.dashboard')
-    )->name('profile.edit');
+    Route::get('/profile', function (Request $request) {
+        return $request->user()?->role === 'platform_admin'
+            ? redirect()->route('admin.dashboard')
+            : redirect()->route('app.dashboard');
+    })->name('profile.edit');
+
+    // Platform Admin routes (match layouts/admin.blade.php)
+    Route::middleware('role:platform_admin')
+        ->prefix('admin')
+        ->name('admin.')
+        ->group(function () {
+            Route::get('/', [AdminDashboardController::class, 'index'])->name('dashboard');
+            Route::get('/companies', [AdminDashboardController::class, 'companies'])->name('companies.index');
+            Route::get('/requests', [AdminDashboardController::class, 'requests'])->name('requests.index');
+            Route::post('/requests/{requestId}/approve', [AdminDashboardController::class, 'approveRequest'])->name('requests.approve');
+            Route::post('/requests/{requestId}/reject', [AdminDashboardController::class, 'rejectRequest'])->name('requests.reject');
+            Route::get('/plans', [AdminDashboardController::class, 'plans'])->name('plans.index');
+            Route::post('/plans', [AdminDashboardController::class, 'storePlan'])->name('plans.store');
+            Route::patch('/plans/{planId}/toggle', [AdminDashboardController::class, 'togglePlan'])->name('plans.toggle');
+            Route::get('/notifications', [AdminDashboardController::class, 'notifications'])->name('notifications.index');
+            Route::get('/audit', [AdminDashboardController::class, 'audit'])->name('audit.index');
+        });
 });
 
 require __DIR__.'/auth.php';
