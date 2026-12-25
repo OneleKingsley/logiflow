@@ -15,7 +15,7 @@ Route::get('/request-access', [CompanyRequestController::class, 'create'])->name
 Route::post('/request-access', [CompanyRequestController::class, 'store'])->name('request-access.store');
 
 // Authenticated entrypoints
-Route::middleware(['auth', 'verified'])->group(function () {
+Route::middleware(['auth', 'verified', 'tenant-context'])->group(function () {
     // Single dashboard entry point; redirects centrally by role + approval status.
     Route::get('/dashboard', function (Request $request) {
         $user = $request->user();

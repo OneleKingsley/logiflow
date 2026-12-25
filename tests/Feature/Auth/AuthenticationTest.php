@@ -27,7 +27,33 @@ class AuthenticationTest extends TestCase
         ]);
 
         $this->assertAuthenticated();
-        $response->assertRedirect(route('dashboard', absolute: false));
+        // Users without an approved company are routed to the pending approval
+        // status page; the default factory user has no company, so this is
+        // the expected destination.
+        $response->assertRedirect(route('company.approval.pending'));
+    }
+
+    public function test_user_with_approved_company_redirects_to_company_dashboard(): void
+    {
+        $company = new \App\Models\Company();
+        $company->name = 'Test Company';
+        $company->status = 'active';
+        $company->email = 'active-company@example.com';
+        $company->save();
+
+        $user = User::factory()->create(['role' => 'company_owner']);
+        $user->company_id = $company->id;
+        $user->save();
+
+        $response = $this->post('/login', [
+            'email' => $user->email,
+            'password' => 'password',
+        ]);
+
+        $this->assertAuthenticated();
+        // Approved company users land on the app dashboard (which resolves
+        // to the company portal view).
+        $response->assertRedirect(route('app.dashboard'));
     }
 
     public function test_users_can_not_authenticate_with_invalid_password(): void
