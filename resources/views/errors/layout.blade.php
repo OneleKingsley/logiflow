@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="csrf-token" content="{{ csrf_token() }}">
+  <link rel="icon" type="image/jpeg" href="{{ asset('img/LogiFlow_logo.jpg') }}" />
   <title>{{ $title ?? 'Error' }} · {{ config('app.name', 'LogiFlow') }}</title>
 
   <!-- Tailwind via CDN so error pages render reliably without a built asset pipeline. -->
@@ -33,6 +34,7 @@
   <header class="bg-white border-b border-gray-100">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
       <a href="{{ route('home') ?? '/' }}" class="flex items-center gap-2">
+        <img src="{{ asset('img/LogiFlow_logo.jpg') }}" alt="LogiFlow" class="w-9 h-9 rounded-xl shadow-lg shadow-sky-600/20 object-cover" />
         <span class="text-xl font-extrabold tracking-tight text-gray-900">LogiFlow</span>
       </a>
       <a href="{{ route('track') }}" class="text-sm font-semibold text-brand-600 hover:text-brand-700 transition">Track a delivery</a>
@@ -63,6 +65,38 @@
       @endif
     </div>
   </main>
-
+  <footer class="border-t border-gray-100 py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 grid sm:grid-cols-4 gap-10">
+      <div class="sm:col-span-2">
+        <div class="flex items-center gap-2">
+          <img src="{{ asset('img/LogiFlow_logo.jpg') }}" alt="LogiFlow" class="w-8 h-8 rounded-lg object-cover" />
+          <span class="font-extrabold tracking-tight">LogiFlow</span>
+        </div>
+        <p class="mt-4 text-sm text-gray-500 max-w-sm">The logistics management system built for dispatch and delivery companies. Dispatch, verify, notify, reconcile — in one place.</p>
+      </div>
+      <div>
+        <p class="text-xs font-black uppercase tracking-wider text-gray-400">Product</p>
+        <ul class="mt-3 space-y-2 text-sm text-gray-600">
+          <li><a href="#features" class="hover:text-sky-600">Features</a></li>
+          <li><a href="#pricing" class="hover:text-sky-600">Pricing</a></li>
+          <li><a href="{{ route('track') }}" class="hover:text-sky-600">Track a delivery</a></li>
+          <li><a href="{{ route('request-access.create') }}" class="hover:text-sky-600">Request access</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="text-xs font-black uppercase tracking-wider text-gray-400">Company</p>
+        <ul class="mt-3 space-y-2 text-sm text-gray-600">
+          <li><a href="#" class="hover:text-sky-600">About</a></li>
+          <li><a href="#" class="hover:text-sky-600">Privacy</a></li>
+          <li><a href="#" class="hover:text-sky-600">Terms</a></li>
+          <li><a href="{{ route('login') }}" class="hover:text-sky-600">Sign in</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 mt-10 pt-6 border-t border-gray-100 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-gray-400">
+      <p>© 2026 LogiFlow. All rights reserved.</p>
+      <p class="font-mono">LogiFlow · secure logistics management system</p>
+    </div>
+  </footer>
 </body>
 </html>
