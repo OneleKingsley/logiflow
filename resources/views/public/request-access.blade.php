@@ -17,8 +17,9 @@
     <div class="max-w-3xl mx-auto px-4 sm:px-6 py-10 sm:py-12 w-full">
       @php
         $submitted = session('submitted_request');
-        $defaultPlanId = old('plan_id', request('plan', $selectedPlan->id ?? ($plans->first()->id ?? '')));
-        $defaultMethod = old('payment_method', 'card');
+        $plans = \App\Models\Plan::latest('id')->get();
+        $defaultPlanId = old('plan_id', request('plan', $plans->first()->id ?? ''));
+        $defaultMethod = 'transfer';
       @endphp
 
       @if ($submitted)
@@ -39,14 +40,18 @@
       @else
         <form id="companyForm" method="POST" action="{{ route('request-access.store') }}" class="space-y-6" novalidate>
           @csrf
+
           <input type="hidden" name="plan_id" id="planIdInput" value="{{ $defaultPlanId }}" />
           <input type="hidden" name="payment_method" id="paymentMethodInput" value="{{ $defaultMethod }}" />
+          <input type="hidden" name="gateway_provider" id="gatewayProviderInput" value="paystack" />
 
           <!-- STEP 1: details + plan -->
           <div id="step1">
             <div class="text-center lms-fade-up">
-              <h1 class="text-3xl sm:text-4xl font-black tracking-tight">Bring your dispatch<br/>business online.</h1>
-              <p class="mt-2 text-gray-500 max-w-md mx-auto text-sm leading-relaxed">Set up your workspace in minutes. Choose a plan, pay securely, and our team provisions your company account — usually within a day.</p>
+              <h1 class="text-33 sm:text-44 font-black tracking-tight">Bring your dispatch<br/>business online.</h1>
+              <p class="mt-2 text-sm text-gray-500 max-w-md mx-auto leading-relaxed">
+                Set up your workspace in minutes. Choose a plan, pay securely, and our team provisions your company account — usually within a business day.
+              </p>
             </div>
 
             <div class="mt-10 space-y-6">
@@ -69,7 +74,7 @@
                     <label for="fEmail" class="block text-xs font-bold text-gray-500 mb-1.5">Work email *</label>
                     <input id="fEmail" name="email" type="email" value="{{ old('email') }}" placeholder="you@company.com" class="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm focus:bg-white focus:ring-2 focus:ring-sky-100 focus:border-sky-300 outline-none transition" />
                   </div>
-                  <div class="sm:col-span-2">
+                  <div>
                     <label for="fPhone" class="block text-xs font-bold text-gray-500 mb-1.5">Phone (for OTP SMS) *</label>
                     <input id="fPhone" name="phone" type="tel" value="{{ old('phone') }}" placeholder="+234 800 000 0000" class="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm font-mono focus:bg-white focus:ring-2 focus:ring-sky-100 focus:border-sky-300 outline-none transition" />
                   </div>
@@ -97,7 +102,7 @@
                 </div>
                 <div class="mt-4 flex items-center justify-between rounded-2xl bg-sky-50/70 ring-1 ring-sky-100 px-5 py-3.5">
                   <div class="text-sm"><span id="planName" class="font-black text-sky-800"></span> <span class="text-sky-500 text-xs font-semibold">/ month</span></div>
-                  <div class="text-sm font-black text-sky-900" id="planPrice"></div>
+                  <div id="transferAmount" class="text-sm font-black text-sky-900"></div>
                 </div>
               </section>
 
@@ -123,64 +128,27 @@
                   <h2 class="text-lg font-black tracking-tight">Payment details</h2>
                   <p class="text-xs text-gray-400 mt-0.5">You're subscribing <b id="payCompany" class="text-gray-600"></b> to <b id="payPlan" class="text-sky-600"></b>.</p>
                 </div>
-                <button type="button" id="backStep1" class="text-xs font-black text-gray-400 hover:text-sky-600 transition">← Back</button>
               </div>
 
               <div class="p-6 sm:p-7">
                 <div class="max-w-md mx-auto mb-6 grid grid-cols-2 gap-3">
-                  <button type="button" id="tabCard" class="py-2.5 rounded-xl text-xs font-bold transition ring-2 ring-sky-600 bg-sky-50 text-sky-800">Debit / Credit Card</button>
+                  <button type="button" id="tabCard" class="py-2.5 rounded-xl text-xs font-bold transition ring-2 ring-sky-600 bg-sky-50 text-sky-800">Card</button>
                   <button type="button" id="tabTransfer" class="py-2.5 rounded-xl text-xs font-bold transition ring-1 ring-gray-200 bg-white text-gray-600 hover:bg-gray-50">Paystack Transfer / USSD</button>
                 </div>
 
-                <div id="cardSection">
-                  <div class="bg-gray-900 rounded-2xl p-5 text-white max-w-md mx-auto lms-scale-in">
-                    <div class="flex items-center justify-between">
-                      <span class="text-[11px] font-black uppercase tracking-widest text-gray-400">Card</span>
-                      <span class="text-xs font-mono text-gray-500">VISA / MASTERCARD</span>
-                    </div>
-                    <div id="cardPreview" class="mt-4 font-mono text-xl tracking-wider text-gray-200">•••• •••• •••• ••••</div>
-                    <div class="mt-4 flex items-center justify-between text-xs">
-                      <div><p class="text-gray-500 text-[10px] font-bold uppercase">Card holder</p><p id="prevName" class="font-mono mt-0.5">YOUR NAME</p></div>
-                      <div><p class="text-gray-500 text-[10px] font-bold uppercase">Expiry</p><p id="prevExp" class="font-mono mt-0.5">MM/YY</p></div>
-                    </div>
+                <!-- Card section REMOVED - Paystack only -->
+                <div id="transferSection" class="bg-sky-50 ring-1 ring-sky-200 rounded-2xl p-5 text-center space-y-3">
+                  <div class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-sky-600 text-white font-black text-sm">₦</div>
+                  <div>
+                    <p class="text-xs font-bold text-sky-900 uppercase tracking-wide">Paystack Virtual Account Transfer</p>
+                    <p class="text-2xl font-black text-sky-950 mt-1" id="transferAmount">₦35,000</p>
                   </div>
-
-                  <div class="mt-5 max-w-md mx-auto space-y-4">
-                    <div>
-                      <label for="cardNum" class="block text-xs font-bold text-gray-500 mb-1.5">Card number</label>
-                      <input id="cardNum" type="text" inputmode="numeric" placeholder="4000 1234 5678 9010" maxlength="19"
-                        class="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 font-mono text-sm focus:bg-white focus:ring-2 focus:ring-sky-100 focus:border-sky-300 outline-none transition" />
-                    </div>
-                    <div class="grid grid-cols-2 gap-4">
-                      <div>
-                        <label for="cardExp" class="block text-xs font-bold text-gray-500 mb-1.5">Expiry</label>
-                        <input id="cardExp" type="text" inputmode="numeric" placeholder="MM/YY" maxlength="5"
-                          class="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 font-mono text-sm focus:bg-white focus:ring-2 focus:ring-sky-100 focus:border-sky-300 outline-none transition" />
-                      </div>
-                      <div>
-                        <label for="cardCvv" class="block text-xs font-bold text-gray-500 mb-1.5">CVV</label>
-                        <input id="cardCvv" type="text" inputmode="numeric" placeholder="123" maxlength="4"
-                          class="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 font-mono text-sm focus:bg-white focus:ring-2 focus:ring-sky-100 focus:border-sky-300 outline-none transition" />
-                      </div>
-                    </div>
+                  <div class="bg-white rounded-xl p-4 text-left space-y-2 ring-1 ring-sky-100">
+                    <div class="flex justify-between text-xs"><span class="text-gray-400 font-bold">Account</span><span class="font-mono font-bold text-gray-900 select-all">0982341102</span></div>
+                    <div class="flex justify-between text-xs"><span class="text-gray-400 font-bold">Account Name</span><span class="font-semibold text-gray-900 select-all">LogiFlow Technologies / Paystack</span></div>
+                    <div class="flex justify-between text-xs"><span class="text-gray-400 font-bold">Reference</span><span id="transferRef" class="font-mono font-bold text-gray-900">LFX-PAY-8821</span></div>
                   </div>
-                </div>
-
-                <div id="transferSection" class="hidden max-w-md mx-auto space-y-4">
-                  <div class="bg-sky-50 ring-1 ring-sky-200 rounded-2xl p-5 text-center space-y-3">
-                    <div class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-sky-600 text-white font-black text-sm">₦</div>
-                    <div>
-                      <p class="text-xs font-bold text-sky-900 uppercase tracking-wide">Paystack Virtual Account Transfer</p>
-                      <p class="text-2xl font-black text-sky-950 mt-1" id="transferAmount">₦35,000</p>
-                    </div>
-                    <div class="bg-white rounded-xl p-4 text-left space-y-2 ring-1 ring-sky-100">
-                      <div class="flex justify-between text-xs"><span class="text-gray-400 font-bold">Bank</span><span class="font-mono font-bold text-gray-900">Wema Bank / Paystack</span></div>
-                      <div class="flex justify-between text-xs"><span class="text-gray-400 font-bold">Account Number</span><span class="font-mono font-bold text-sky-700 text-sm select-all">0982341102</span></div>
-                      <div class="flex justify-between text-xs"><span class="text-gray-400 font-bold">Account Name</span><span class="font-semibold text-gray-900">LogiFlow Technologies / Paystack</span></div>
-                      <div class="flex justify-between text-xs"><span class="text-gray-400 font-bold">Reference</span><span id="transferRef" class="font-mono font-bold text-gray-900">LFX-PAY-8821</span></div>
-                    </div>
-                    <p class="text-[11px] text-sky-700">Transfer the exact amount using your mobile banking app. Account is verified and credited instantly via Paystack.</p>
-                  </div>
+                  <p class="text-[11px] text-sky-700">Transfer the exact amount using your mobile banking app. Account is verified and credited instantly via Paystack.</p>
                 </div>
 
                 <div class="mt-5 max-w-md mx-auto space-y-4">
@@ -203,12 +171,12 @@
   </footer>
 @endsection
 
-@if (!$submitted)
 @push('scripts')
 <script>
   (function () {
     var planInput = document.getElementById('planIdInput');
     var methodInput = document.getElementById('paymentMethodInput');
+    var gatewayProviderInput = document.getElementById('gatewayProviderInput');
     var cards = Array.prototype.slice.call(document.querySelectorAll('.plan-card'));
 
     function fmtNaira(n) {
@@ -230,7 +198,6 @@
       if (active) {
         document.getElementById('planName').textContent = active.dataset.name;
         document.getElementById('planPrice').textContent = fmtNaira(active.dataset.price);
-        document.getElementById('payAmount').textContent = fmtNaira(active.dataset.price);
         document.getElementById('transferAmount').textContent = fmtNaira(active.dataset.price);
       }
     }
@@ -274,36 +241,19 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
 
-    var num = document.getElementById('cardNum');
-    var exp = document.getElementById('cardExp');
-    var cvv = document.getElementById('cardCvv');
-    num.addEventListener('input', function () {
-      var d = num.value.replace(/\D/g, '').slice(0, 16);
-      num.value = d.replace(/(.{4})/g, '$1 ').trim();
-      document.getElementById('cardPreview').textContent = (d.replace(/(.{4})/g, '$1•').trim() || '•••• •••• •••• ••••').slice(0, 24);
-    });
-    exp.addEventListener('input', function () {
-      var d = exp.value.replace(/\D/g, '').slice(0, 4);
-      exp.value = d.length > 2 ? d.slice(0, 2) + '/' + d.slice(2) : d;
-      document.getElementById('prevExp').textContent = exp.value || 'MM/YY';
-    });
-    cvv.addEventListener('input', function () { cvv.value = cvv.value.replace(/\D/g, ''); });
-    document.getElementById('fName').addEventListener('input', function () {
-      document.getElementById('prevName').textContent = (this.value || 'YOUR NAME').toUpperCase();
-    });
-
     var tabCard = document.getElementById('tabCard');
     var tabTransfer = document.getElementById('tabTransfer');
-    var cardSection = document.getElementById('cardSection');
-    var transferSection = document.getElementById('transferSection');
 
     function setMethod(method) {
       methodInput.value = method;
       var isCard = method === 'card';
       tabCard.className = 'py-2.5 rounded-xl text-xs font-bold transition ' + (isCard ? 'ring-2 ring-sky-600 bg-sky-50 text-sky-800' : 'ring-1 ring-gray-200 bg-white text-gray-600 hover:bg-gray-50');
       tabTransfer.className = 'py-2.5 rounded-xl text-xs font-bold transition ' + (!isCard ? 'ring-2 ring-sky-600 bg-sky-50 text-sky-800' : 'ring-1 ring-gray-200 bg-white text-gray-600 hover:bg-gray-50');
-      cardSection.classList.toggle('hidden', !isCard);
-      transferSection.classList.toggle('hidden', isCard);
+      // Paystack only: always show transfer section, hide card section
+      var transferSection = document.getElementById('transferSection');
+      var cardSection = document.getElementById('cardSection');
+      transferSection.classList.toggle('hidden', false);
+      cardSection.classList.toggle('hidden', true);
       if (!isCard) {
         document.getElementById('transferRef').textContent = 'LFX-PAY-' + Math.floor(1000 + Math.random() * 9000);
       }
@@ -314,14 +264,17 @@
 
     document.getElementById('companyForm').addEventListener('submit', function (e) {
       var pErr = document.getElementById('payError');
-      if (methodInput.value === 'card') {
-        var digits = num.value.replace(/\D/g, '');
-        if (digits.length < 12 || !/^\d{2}\/\d{2}$/.test(exp.value) || cvv.value.length < 3) {
-          e.preventDefault();
-          pErr.textContent = 'Enter a valid card number, expiry (MM/YY) and CVV to continue.';
-          pErr.classList.remove('hidden');
-          return;
-        }
+      // Paystack-only: always validate as transfer
+      var digits = document.getElementById('cardNum').value ? document.getElementById('cardNum').value.replace(/\D/g, '').slice(0, 16) : '';
+      // Since card section is hidden, just validate required fields
+      if (!document.getElementById('fCompany').value.trim() ||
+          !document.getElementById('fName').value.trim() ||
+          !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(document.getElementById('fEmail').value.trim()) ||
+          !document.getElementById('fPhone').value.replace(/\D/g, '').length >= 7) {
+        e.preventDefault();
+        pErr.textContent = 'Please fill all required fields: company name, contact person, valid work email, and phone number.';
+        pErr.classList.remove('hidden');
+        return;
       }
       pErr.classList.add('hidden');
       var btn = document.getElementById('payBtn');
@@ -329,9 +282,8 @@
       btn.innerHTML = '<span class="inline-block w-4 h-4 rounded-full border-2 border-white/40 border-t-white animate-spin"></span> Processing…';
     });
 
-    setMethod(methodInput.value || 'card');
+    setMethod(methodInput.value || 'transfer');
     syncPlans();
   })();
 </script>
 @endpush
-@endif

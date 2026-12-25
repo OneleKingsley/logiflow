@@ -89,6 +89,11 @@ Route::middleware(['auth', 'verified', 'tenant-context'])->group(function () {
             Route::get('/plans', [AdminDashboardController::class, 'plans'])->name('plans.index');
             Route::post('/plans', [AdminDashboardController::class, 'storePlan'])->name('plans.store');
             Route::patch('/plans/{planId}/toggle', [AdminDashboardController::class, 'togglePlan'])->name('plans.toggle');
+
+    // Plan CRUD routes
+    Route::get('/admin/plans', [AdminDashboardController::class, 'plans'])->name('plans.index');
+    Route::post('/admin/plans', [AdminDashboardController::class, 'storePlan'])->name('plans.store');
+    Route::patch('/admin/plans/{planId}', [AdminDashboardController::class, 'updatePlan'])->name('plans.update');
             Route::get('/notifications', [AdminDashboardController::class, 'notifications'])->name('notifications.index');
             Route::get('/audit', [AdminDashboardController::class, 'audit'])->name('audit.index');
         });

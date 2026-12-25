@@ -46,6 +46,13 @@ class DashboardController extends Controller
         return view('admin.requests', compact('requests'));
     }
 
+    public function plans(): View
+    {
+        $plans = \App\Models\Plan::latest('id')->get();
+
+        return view('admin.plans', compact('plans'));
+    }
+
     public function approveRequest(Request $request, int|string $requestId): RedirectResponse
     {
         abort_unless(Schema::hasTable('company_requests'), 404);
@@ -168,17 +175,33 @@ class DashboardController extends Controller
     {
         abort_unless(Schema::hasTable('plans'), 404);
 
-        $plan = DB::table('plans')->where('id', $planId)->first();
-        abort_if(! $plan, 404);
-
-        DB::table('plans')->where('id', $planId)->update([
-            'active' => ! (bool) ($plan->active ?? false),
-            'updated_at' => now(),
-        ]);
+        $plan = \App\Models\Plan::findOrFail($planId);
+        $plan->active = ! ($plan->active ?? false);
+        $plan->save();
 
         $this->logAudit($request, 'plan.toggle', "plan #{$planId}");
 
         return back()->with('success', 'Plan status updated.');
+    }
+
+    public function updatePlan(Request $request, int|string $planId): RedirectResponse
+    {
+        abort_unless(Schema::hasTable('plans'), 404);
+
+        $plan = \App\Models\Plan::findOrFail($planId);
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:100'],
+            'price' => ['required', 'integer', 'min:0'],
+        ]);
+
+        $plan->name = $validated['name'];
+        $plan->price = $validated['price'];
+        $plan->save();
+
+        $this->logAudit($request, 'plan.update', "plan #{$plan->id}");
+
+        return back()->with('success', 'Plan updated.');
     }
 
     public function notifications(): View

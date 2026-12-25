@@ -7,6 +7,18 @@
   <link rel="icon" type="image/jpeg" href="{{ asset('img/LogiFlow_logo.jpg') }}" />
   <title>{{ $title ?? 'Error' }} · {{ config('app.name', 'LogiFlow') }}</title>
 
+  <!-- Favicon: safe fallback so missing asset never triggers a secondary 404/500. -->
+  @php
+    $faviconUrl = asset('img/LogiFlow_logo.jpg');
+    $faviconExists = null;
+    try {
+      $faviconExists = Storage::exists('public/img/LogiFlow_logo.jpg');
+    } catch (\Throwable $e) {
+      $faviconExists = null;
+    }
+  @endphp
+  <link rel="icon" type="image/jpeg" href="{{ $faviconExists ? $faviconUrl : (route('home') ?? '/') }}" />
+
   <!-- Tailwind via CDN so error pages render reliably without a built asset pipeline. -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -79,8 +91,13 @@
         <ul class="mt-3 space-y-2 text-sm text-gray-600">
           <li><a href="#features" class="hover:text-sky-600">Features</a></li>
           <li><a href="#pricing" class="hover:text-sky-600">Pricing</a></li>
-          <li><a href="{{ route('track') }}" class="hover:text-sky-600">Track a delivery</a></li>
-          <li><a href="{{ route('request-access.create') }}" class="hover:text-sky-600">Request access</a></li>
+          {{-- Guarded route with fallback --}}
+          {{-- guard: {{ Route::has('track') ? route('track') : '#' }} --}}
+          <li><a href="{{ Route::has('track') ? route('track') : '#' }}" class="hover:text-sky-600">Track a delivery</a></li>
+          {{-- guard: {{ Route::has('request-access.create') ? route('request-access.create') : '#' }} --}}
+          {{-- guard: {{ Route::has('request-access.create') ? route('request-access.create') : '#' }} --}}
+          {{-- guard: {{ Route::has('request-access.create') ? route('request-access.create') : '#' }} --}}
+          <li><a href="{{ Route::has('request-access.create') ? route('request-access.create') : '#' }}" class="hover:text-sky-600">Request access</a></li>
         </ul>
       </div>
       <div>
@@ -89,7 +106,11 @@
           <li><a href="#" class="hover:text-sky-600">About</a></li>
           <li><a href="#" class="hover:text-sky-600">Privacy</a></li>
           <li><a href="#" class="hover:text-sky-600">Terms</a></li>
-          <li><a href="{{ route('login') }}" class="hover:text-sky-600">Sign in</a></li>
+          {{-- Guarded route with fallback --}}
+          {{-- guard: {{ Route::has('login') ? route('login') : '#' }} --}}
+          {{-- guard: {{ Route::has('login') ? route('login') : '#' }} --}}
+          {{-- guard: {{ Route::has('login') ? route('login') : '#' }} --}}
+          <li><a href="{{ Route::has('login') ? route('login') : '#' }}" class="hover:text-sky-600">Sign in</a></li>
         </ul>
       </div>
     </div>
