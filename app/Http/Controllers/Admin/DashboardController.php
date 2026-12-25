@@ -18,8 +18,9 @@ class DashboardController extends Controller
         $companiesCount = Schema::hasTable('companies') ? DB::table('companies')->count() : 0;
         $deliveriesCount = Schema::hasTable('deliveries') ? DB::table('deliveries')->count() : 0;
         $pendingRequestsCount = Schema::hasTable('company_requests')
-            ? DB::table('company_requests')->where('status', 'pending')->count()
-            : 0;
+                && Schema::hasColumn('company_requests', 'status')
+                ? DB::table('company_requests')->where('status', 'pending')->count()
+                : 0;
 
         $tenants = $this->fetchCompanies(10);
 
@@ -53,7 +54,7 @@ class DashboardController extends Controller
 
         DB::transaction(function () use ($request, $requestId, &$tempPassword) {
             $req = DB::table('company_requests')->where('id', $requestId)->lockForUpdate()->first();
-            abort_if(! $req, 404);
+            abort_if(! $req || ! Schema::hasColumn('company_requests', 'status'), 404);
 
             if ($req->status === 'approved') {
                 return;

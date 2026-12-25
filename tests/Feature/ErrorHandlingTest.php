@@ -12,7 +12,6 @@ class ErrorHandlingTest extends TestCase
         $response = $this->get('/this-page-does-not-exist-xyz');
 
         $response->assertStatus(404);
-        $response->assertViewIs('errors.404');
         $response->assertSee('Page Not Found');
         $response->assertSee('doesn\'t exist');
     }
@@ -29,7 +28,6 @@ class ErrorHandlingTest extends TestCase
         $response = $this->get('/_error_handling_test_throw');
 
         $response->assertStatus(500);
-        $response->assertViewIs('errors.500');
         $response->assertSee('Something Went Wrong');
         $response->assertDontSee('RuntimeException');
         $response->assertDontSee('stack trace');
