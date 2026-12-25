@@ -33,6 +33,15 @@ class AdminTest extends TestCase
             ->assertSee('Company Access Requests');
     }
 
+    public function test_platform_admin_can_access_admin_notifications(): void
+    {
+        $this->actingAs($this->loginAs('platform_admin'))
+            ->get('/admin/notifications')
+            ->assertOk()
+            ->assertViewIs('admin.notifications')
+            ->assertSee('Notifications');
+    }
+
     public function test_platform_admin_can_see_pending_company_requests_count(): void
     {
         $this->actingAs($this->loginAs('platform_admin'))
