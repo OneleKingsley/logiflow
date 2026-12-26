@@ -10,8 +10,9 @@ use Illuminate\Auth\Access\HandlesAuthorization;
  * Policy for Rider model - enforces rider assignment isolation.
  *
  * Rules:
- * - platform_admin can access all riders.
- * - company_owner can access riders in their own company.
+ * - super_admin can access all riders.
+ * - admin can access riders in their own company.
+ * - staff can access riders in their own company.
  * - riders can only access their own record.
  */
 class RiderPolicy
@@ -27,12 +28,17 @@ class RiderPolicy
      */
     public function view(User $authenticatedUser, Rider $rider)
     {
-        if ($authenticatedUser->role === 'platform_admin') {
+        if ($authenticatedUser->is('super_admin')) {
             return true;
         }
 
-        // company_owner can view riders in their own company
-        if ($authenticatedUser->role === 'company_owner' && $rider->company_id === $authenticatedUser->company_id) {
+        // admin can view riders in their own company
+        if ($authenticatedUser->is('admin') && $rider->company_id === $authenticatedUser->company_id) {
+            return true;
+        }
+
+        // staff can view riders in their own company
+        if ($authenticatedUser->is('staff') && $rider->company_id === $authenticatedUser->company_id) {
             return true;
         }
 
@@ -48,7 +54,7 @@ class RiderPolicy
      */
     public function create(User $authenticatedUser)
     {
-        return in_array($authenticatedUser->role, ['platform_admin', 'company_owner', 'dispatcher'], true);
+        return in_array($authenticatedUser->role(), ['super_admin', 'admin', 'staff', 'rider']);
     }
 
     /**
@@ -60,12 +66,17 @@ class RiderPolicy
      */
     public function update(User $authenticatedUser, Rider $rider)
     {
-        if ($authenticatedUser->role === 'platform_admin') {
+        if ($authenticatedUser->is('super_admin')) {
             return true;
         }
 
-        // company_owner can update riders in their own company
-        if ($authenticatedUser->role === 'company_owner' && $rider->company_id === $authenticatedUser->company_id) {
+        // admin can update riders in their own company
+        if ($authenticatedUser->is('admin') && $rider->company_id === $authenticatedUser->company_id) {
+            return true;
+        }
+
+        // staff can update riders in their own company
+        if ($authenticatedUser->is('staff') && $rider->company_id === $authenticatedUser->company_id) {
             return true;
         }
 
@@ -82,12 +93,17 @@ class RiderPolicy
      */
     public function delete(User $authenticatedUser, Rider $rider)
     {
-        if ($authenticatedUser->role === 'platform_admin') {
+        if ($authenticatedUser->is('super_admin')) {
             return true;
         }
 
-        // company_owner can delete riders in their own company
-        if ($authenticatedUser->role === 'company_owner' && $rider->company_id === $authenticatedUser->company_id) {
+        // admin can delete riders in their own company
+        if ($authenticatedUser->is('admin') && $rider->company_id === $authenticatedUser->company_id) {
+            return true;
+        }
+
+        // staff can delete riders in their own company
+        if ($authenticatedUser->is('staff') && $rider->company_id === $authenticatedUser->company_id) {
             return true;
         }
 
