@@ -50,8 +50,8 @@ class Delivery extends Model
         static::addGlobalScope('company_scope', function (Builder $query): void {
             $user = Auth::user();
 
-            // platform_admin sees all deliveries
-            if (! $user || $user->role === 'platform_admin') {
+            // super_admin sees all deliveries
+            if (! $user || $user->role === 'super_admin') {
                 return;
             }
 

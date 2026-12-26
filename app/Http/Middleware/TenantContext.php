@@ -33,8 +33,8 @@ class TenantContext
     {
         $user = $request->user();
 
-        // platform_admin bypasses tenant context entirely
-        if ($user && $user->role === 'platform_admin') {
+        // super_admin bypasses tenant context entirely
+        if ($user && $user->role === 'super_admin') {
             return $next($request);
         }
 

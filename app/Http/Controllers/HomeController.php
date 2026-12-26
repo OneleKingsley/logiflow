@@ -14,7 +14,7 @@ class HomeController extends Controller
     {
         $user = $request->user();
 
-        if ($user?->role === 'platform_admin') {
+        if ($user?->role === 'super_admin') {
             return redirect()->route('admin.dashboard');
         }
 
