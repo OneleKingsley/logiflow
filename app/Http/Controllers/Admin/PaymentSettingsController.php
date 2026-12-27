@@ -10,10 +10,6 @@ use Illuminate\Support\Facades\Cache;
 
 class PaymentSettingsController extends Controller
 {
-    public function __construct()
-    {
-        $this->middleware(['auth', 'verified', 'tenant-context', 'role:super_admin']);
-    }
 
     public function index()
     {
