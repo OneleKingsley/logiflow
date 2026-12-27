@@ -71,10 +71,10 @@ class Delivery extends Model
     }
 
     /**
-     * Get the rider assigned to this delivery, if any.
+     * Get the OTP for this delivery, if any.
      */
-    public function rider(): BelongsTo
+    public function otp(): BelongsTo
     {
-        return $this->belongsTo(Rider::class, 'rider_id');
+        return $this->belongsTo(DeliveryOtp::class, 'delivery_id');
     }
 }
