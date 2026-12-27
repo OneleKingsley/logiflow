@@ -24,7 +24,7 @@ class PaymentSettingsController extends Controller
 
         $validated = $request->validate([
             'bank_name' => ['nullable', 'string', 'max:255'],
-            'account_name' => ['nullable', 'string', 'max:255', 'default:Tech Solution Hub'],
+            'account_name' => ['nullable', 'string', 'max:255'],
             'account_number' => ['nullable', 'string', 'max:50'],
             'bank_code_or_sort_code' => ['nullable', 'string', 'max:50'],
             'support_email' => ['nullable', 'email', 'max:255'],
