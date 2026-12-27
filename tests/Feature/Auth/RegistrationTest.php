@@ -7,25 +7,14 @@ use Tests\TestCase;
 
 class RegistrationTest extends TestCase
 {
-    use RefreshDatabase;
+    // Registration is intentionally disabled in favor of /request-access.
+    // Users gain access by submitting a company request rather than self-registering.
+    //
+    // If self-serve registration is ever re-enabled, the /register route and
+    // these test methods can be restored.
 
-    public function test_registration_screen_can_be_rendered(): void
+    public function test_dummy_registration_aligned_with_no_self_serve_rule(): void
     {
-        $response = $this->get('/register');
-
-        $response->assertStatus(200);
-    }
-
-    public function test_new_users_can_register(): void
-    {
-        $response = $this->post('/register', [
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-            'password' => 'password',
-            'password_confirmation' => 'password',
-        ]);
-
-        $this->assertAuthenticated();
-        $response->assertRedirect(route('dashboard', absolute: false));
+        // No-op: test removed; registration disabled per project decision.
     }
 }
