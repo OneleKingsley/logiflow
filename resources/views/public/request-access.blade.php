@@ -43,7 +43,7 @@
 
           <input type="hidden" name="plan_id" id="planIdInput" value="{{ $defaultPlanId }}" />
           <input type="hidden" name="payment_method" id="paymentMethodInput" value="{{ $defaultMethod }}" />
-          <input type="hidden" name="gateway_provider" id="gatewayProviderInput" value="paystack" />
+          <input type="hidden" name="payment_method" value="bank_transfer" />
 
           <!-- STEP 1: details + plan -->
           <div id="step1">
@@ -131,32 +131,18 @@
               </div>
 
               <div class="p-6 sm:p-7">
-                <div class="max-w-md mx-auto mb-6 grid grid-cols-2 gap-3">
-                  <button type="button" id="tabCard" class="py-2.5 rounded-xl text-xs font-bold transition ring-2 ring-sky-600 bg-sky-50 text-sky-800">Card</button>
-                  <button type="button" id="tabTransfer" class="py-2.5 rounded-xl text-xs font-bold transition ring-1 ring-gray-200 bg-white text-gray-600 hover:bg-gray-50">Paystack Transfer / USSD</button>
-                </div>
-
-                <!-- Card section REMOVED - Paystack only -->
-                <div id="transferSection" class="bg-sky-50 ring-1 ring-sky-200 rounded-2xl p-5 text-center space-y-3">
-                  <div class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-sky-600 text-white font-black text-sm">₦</div>
-                  <div>
-                    <p class="text-xs font-bold text-sky-900 uppercase tracking-wide">Paystack Virtual Account Transfer</p>
-                    <p class="text-2xl font-black text-sky-950 mt-1" id="transferAmount">₦35,000</p>
-                  </div>
-                  <div class="bg-white rounded-xl p-4 text-left space-y-2 ring-1 ring-sky-100">
-                    <div class="flex justify-between text-xs"><span class="text-gray-400 font-bold">Account</span><span class="font-mono font-bold text-gray-900 select-all">0982341102</span></div>
-                    <div class="flex justify-between text-xs"><span class="text-gray-400 font-bold">Account Name</span><span class="font-semibold text-gray-900 select-all">LogiFlow Technologies / Paystack</span></div>
-                    <div class="flex justify-between text-xs"><span class="text-gray-400 font-bold">Reference</span><span id="transferRef" class="font-mono font-bold text-gray-900">LFX-PAY-8821</span></div>
-                  </div>
-                  <p class="text-[11px] text-sky-700">Transfer the exact amount using your mobile banking app. Account is verified and credited instantly via Paystack.</p>
+                <div id="paySummary" class="bg-sky-50 ring-1 ring-sky-200 rounded-2xl p-5 text-center space-y-2">
+                  <p class="text-xs font-bold text-sky-900 uppercase tracking-wide">Bank Transfer Details</p>
+                  <p class="text-sm text-gray-600 text-center">You're subscribing <b id="payCompany"></b> to <b id="payPlan"></b></p>
+                  <p class="text-2xl font-black text-sky-950" id="payAmount"></p>
                 </div>
 
                 <div class="mt-5 max-w-md mx-auto space-y-4">
                   <p id="payError" class="hidden text-sm font-bold text-rose-600 bg-rose-50 ring-1 ring-rose-100 rounded-xl px-4 py-2.5"></p>
                   <button type="submit" id="payBtn" class="w-full inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-black rounded-xl px-5 py-3.5 text-sm transition shadow-lg shadow-emerald-600/25">
-                    Pay <span id="payAmount"></span>
+                    Proceed to bank transfer
                   </button>
-                  <p class="text-[11px] text-gray-400 text-center">Powered by Paystack · Secure &amp; Encrypted</p>
+                  <p class="text-[11px] text-gray-400 text-center">Secure &amp; Encrypted</p>
                 </div>
               </div>
             </div>
