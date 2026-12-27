@@ -37,7 +37,7 @@
 
     <div class="mt-8 text-center">
       <p class="text-gray-500">Once your payment is verified, your account will be created/activated and login credentials delivered within <strong>24 hours</strong>.</p>
-      <p class="text-gray-500 mt-2">Contact: <a href="mailto:{{ $support_email ?? 'support@techsolutionhub.com.ng' }}" class="text-emerald-600 underline">support@techsolutionhub.com.ng</a> or via WhatsApp at <a href="https://wa.me/{{ wp_nonce_url('https://wa.me/{{{preg_replace('/[^0-9]', '', $whatsapp_number ?? '09077434369' }}', ' ')}') }}" class="text-emerald-600 underline">{{ $whatsapp_number ?? '09077434369' }}</a></p>
+      <p class="text-gray-500 mt-2">Contact: <a href="mailto:{{ $support_email ?? 'support@techsolutionhub.com.ng' }}" class="text-emerald-600 underline">{{ $support_email ?? 'support@techsolutionhub.com.ng' }}</a> or via WhatsApp at <a href="https://wa.me/{{ preg_replace('/\D+/', '', $whatsapp_number ?? '09077434369') }}" target="_blank" rel="noopener noreferrer" class="text-emerald-600 underline">{{ $whatsapp_number ?? '09077434369' }}</a></p>
     </div>
   </div>
 </div>
