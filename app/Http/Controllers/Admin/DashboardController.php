@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Plan;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -48,7 +49,9 @@ class DashboardController extends Controller
 
     public function plans(): View
     {
-        $plans = \App\Models\Plan::latest('id')->get();
+        $plans = Schema::hasTable('plans')
+            ? Plan::latest('id')->get()
+            : collect();
 
         return view('admin.plans', compact('plans'));
     }
@@ -91,7 +94,7 @@ class DashboardController extends Controller
                     $userPayload = [
                         'email' => $req->email,
                         'password' => Hash::make($tempPassword),
-                        'role' => 'company_owner',
+                        'role' => 'admin',
                         'created_at' => now(),
                         'updated_at' => now(),
                     ];
@@ -113,7 +116,8 @@ class DashboardController extends Controller
 
             DB::table('company_requests')->where('id', $requestId)->update([
                 'status' => 'approved',
-                'reviewed_by' => $request->user()?->email ?? 'platform_admin',
+                'reviewed_by' => $request->user()?->id,
+                'reviewed_at' => now(),
                 'updated_at' => now(),
             ]);
 
@@ -133,20 +137,14 @@ class DashboardController extends Controller
 
         DB::table('company_requests')->where('id', $requestId)->update([
             'status' => 'rejected',
-            'reviewed_by' => $request->user()?->email ?? 'platform_admin',
+            'reviewed_by' => $request->user()?->id,
+            'reviewed_at' => now(),
             'updated_at' => now(),
         ]);
 
         $this->logAudit($request, 'company_request.reject', "request #{$requestId}");
 
         return back()->with('success', 'Request rejected.');
-    }
-
-    public function plans(): View
-    {
-        $plans = Schema::hasTable('plans') ? DB::table('plans')->orderBy('id')->get() : collect();
-
-        return view('admin.plans', compact('plans'));
     }
 
     public function storePlan(Request $request): RedirectResponse
@@ -175,7 +173,7 @@ class DashboardController extends Controller
     {
         abort_unless(Schema::hasTable('plans'), 404);
 
-        $plan = \App\Models\Plan::findOrFail($planId);
+        $plan = Plan::findOrFail($planId);
         $plan->active = ! ($plan->active ?? false);
         $plan->save();
 
@@ -188,7 +186,7 @@ class DashboardController extends Controller
     {
         abort_unless(Schema::hasTable('plans'), 404);
 
-        $plan = \App\Models\Plan::findOrFail($planId);
+        $plan = Plan::findOrFail($planId);
 
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:100'],
@@ -252,11 +250,13 @@ class DashboardController extends Controller
         }
 
         $user = $request->user();
+        $role = $user?->role instanceof \BackedEnum ? $user->role->value : ($user?->role ?? 'super_admin');
+
         DB::table('audit_logs')->insert([
             'action' => $action,
             'resource' => $resource,
             'actor' => $user?->full_name ?? $user?->name ?? $user?->email ?? 'Admin',
-            'actor_role' => $user?->role ?? 'platform_admin',
+            'actor_role' => $role,
             'at' => now(),
         ]);
     }
