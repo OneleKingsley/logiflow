@@ -28,6 +28,7 @@
     ['route' => 'admin.plans.index', 'label' => 'Plans & Billing', 'match' => 'admin.plans.*'],
     ['route' => 'admin.notifications.index', 'label' => 'Notifications', 'match' => 'admin.notifications.*'],
     ['route' => 'admin.audit.index', 'label' => 'Audit Log', 'match' => 'admin.audit.*'],
+            ['route' => 'admin.payment-settings.index', 'label' => 'Payment Settings', 'match' => 'admin.payment-settings.*'],
   ];
 @endphp
 
