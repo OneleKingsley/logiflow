@@ -42,13 +42,17 @@ class PlatformPaymentSetting extends Model
     /**
      * Invalidate the cached settings instance on save.
      *
-     * @return void
+     * @return bool
      */
-    public function save(bool $touch = true): void
+    public function save(array $options = []): bool
     {
-        parent::save($touch);
+        $result = parent::save($options);
 
         // Clear any cached config / cache key if needed
-        // Cache::tags(['platform_payment_settings'])->flush();
+        // if ($result) {
+        //     Cache::tags(['platform_payment_settings'])->flush();
+        // }
+
+        return $result;
     }
 }
