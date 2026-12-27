@@ -65,7 +65,9 @@ class CompanyRequestController extends Controller
 
     public function confirmation(string $ref): View
     {
-        return view('public.request-confirmation', ['ref' => $ref]);
+        $settings = \App\Models\PlatformPaymentSetting::current();
+
+        return view('public.request-confirmation', compact('ref', 'settings'));
     }
 
     // No Paystack callback/webhook handlers needed for manual bank transfer.
